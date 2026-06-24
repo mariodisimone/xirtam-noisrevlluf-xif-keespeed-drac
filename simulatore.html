@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="3270-b">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulatore Revolving — Andamento Debito ∞</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── TEMA 3270-B (NERO su BIANCO MORBIDO) – DEFAULT ─ */
+    [data-theme="3270-b"] {
+      --bg:           #f0f0f0;
+      --surface:      #f8f8f8;
+      --surface-2:    #e8e8e8;
+      --border:       #cccccc;
+      --border-strong:#999999;
+      --text:         #000000;
+      --text-muted:   #333333;
+      --text-faint:   #666666;
+      --accent:       #000000;
+      --accent-light: #333333;
+      --accent-glow:  rgba(0,0,0,0.08);
+      --danger:       #cc0000;
+      --danger-soft:  #ffebeb;
+      --success:      #006633;
+      --success-soft: #ebffee;
+      --warning:      #cc6600;
+      --warning-soft: #fff4eb;
+      --gold:         #cc8800;
+      --shadow-xs:    0 1px 2px rgba(0,0,0,0.08);
+      --shadow-sm:    0 2px 8px rgba(0,0,0,0.12);
+      --shadow-md:    0 4px 20px rgba(0,0,0,0.15);
+      --radius:       0;
+      --radius-lg:    0;
+      --chart-line:   #000000;
+      --chart-grid:   #cccccc;
+    }
+
+    /* ── TEMA 3270 (VERDE su NERO) ───────────────────── */
+    [data-theme="msdos-3270"] {
+      --bg:           #000000;
+      --surface:      #0a0a0a;
+      --surface-2:    #111111;
+      --border:       #2a2a2a;
+      --border-strong:#3d3d3d;
+      --text:         #00ff41;
+      --text-muted:   #33cc66;
+      --text-faint:   #1a8a3a;
+      --accent:       #00ff41;
+      --accent-light: #66ff88;
+      --accent-glow:  rgba(0,255,65,0.12);
+      --danger:       #ff5555;
+      --danger-soft:  #1a0808;
+      --success:      #55ff77;
+      --success-soft: #061409;
+      --warning:      #ffaa33;
+      --warning-soft: #1a1100;
+      --gold:         #ffaa33;
+      --shadow-xs:    0 1px 2px rgba(0,0,0,0.8);
+      --shadow-sm:    0 2px 8px rgba(0,0,0,0.9);
+      --shadow-md:    0 4px 20px rgba(0,0,0,0.95);
+      --radius:       0;
+      --radius-lg:    0;
+      --chart-line:   #00ff41;
+      --chart-grid:   #2a2a2a;
+    }
+
+    /* ── TEMA 3270-W (BIANCO su NERO) ─────────────────── */
+    [data-theme="3270-w"] {
+      --bg:           #000000;
+      --surface:      #0a0a0a;
+      --surface-2:    #111111;
+      --border:       #2a2a2a;
+      --border-strong:#3d3d3d;
+      --text:         #ffffff;
+      --text-muted:   #aaaaaa;
+      --text-faint:   #666666;
+      --accent:       #ffffff;
+      --accent-light: #cccccc;
+      --accent-glow:  rgba(255,255,255,0.12);
+      --danger:       #ff5555;
+      --danger-soft:  #1a0808;
+      --success:      #55ff77;
+      --success-soft: #061409;
+      --warning:      #ffaa33;
+      --warning-soft: #1a1100;
+      --gold:         #ffaa33;
+      --shadow-xs:    0 1px 2px rgba(0,0,0,0.8);
+      --shadow-sm:    0 2px 8px rgba(0,0,0,0.9);
+      --shadow-md:    0 4px 20px rgba(0,0,0,0.95);
+      --radius:       0;
+      --radius-lg:    0;
+      --chart-line:   #ffffff;
+      --chart-grid:   #2a2a2a;
+    }
+
+    /* ── STILE TERMINALE COMUNE AI TRE 3270 ───────────── */
+    [data-theme="msdos-3270"] body,
+    [data-theme="msdos-3270"] input[type=number],
+    [data-theme="msdos-3270"] .topbar-btn,
+    [data-theme="msdos-3270"] .btn,
+    [data-theme="msdos-3270"] .digital-clock,
+    [data-theme="msdos-3270"] .result-value,
+    [data-theme="msdos-3270"] td,
+    [data-theme="msdos-3270"] th,
+    [data-theme="3270-w"] body,
+    [data-theme="3270-w"] input[type=number],
+    [data-theme="3270-w"] .topbar-btn,
+    [data-theme="3270-w"] .btn,
+    [data-theme="3270-w"] .digital-clock,
+    [data-theme="3270-w"] .result-value,
+    [data-theme="3270-w"] td,
+    [data-theme="3270-w"] th,
+    [data-theme="3270-b"] body,
+    [data-theme="3270-b"] input[type=number],
+    [data-theme="3270-b"] .topbar-btn,
+    [data-theme="3270-b"] .btn,
+    [data-theme="3270-b"] .digital-clock,
+    [data-theme="3270-b"] .result-value,
+    [data-theme="3270-b"] td,
+    [data-theme="3270-b"] th {
+      font-family: 'IBM Plex Mono', monospace !important;
+    }
+
+    [data-theme="msdos-3270"] body,
+    [data-theme="3270-w"] body,
+    [data-theme="3270-b"] body {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    [data-theme="msdos-3270"] body {
+      text-shadow: 0 0 6px rgba(0,255,65,0.35);
+    }
+    [data-theme="3270-w"] body {
+      text-shadow: 0 0 6px rgba(255,255,255,0.35);
+    }
+    [data-theme="3270-b"] body {
+      text-shadow: 0 0 4px rgba(0,0,0,0.10);
+    }
+
+    [data-theme="msdos-3270"] .card,
+    [data-theme="msdos-3270"] .results-card,
+    [data-theme="msdos-3270"] .clock-widget,
+    [data-theme="msdos-3270"] .teaser-section,
+    [data-theme="msdos-3270"] .info-section,
+    [data-theme="msdos-3270"] .credito-residuo-section,
+    [data-theme="3270-w"] .card,
+    [data-theme="3270-w"] .results-card,
+    [data-theme="3270-w"] .clock-widget,
+    [data-theme="3270-w"] .teaser-section,
+    [data-theme="3270-w"] .info-section,
+    [data-theme="3270-w"] .credito-residuo-section,
+    [data-theme="3270-b"] .card,
+    [data-theme="3270-b"] .results-card,
+    [data-theme="3270-b"] .clock-widget,
+    [data-theme="3270-b"] .teaser-section,
+    [data-theme="3270-b"] .info-section,
+    [data-theme="3270-b"] .credito-residuo-section {
+      border-radius: 0;
+    }
+
+    [data-theme="msdos-3270"] .card,
+    [data-theme="msdos-3270"] .results-card,
+    [data-theme="msdos-3270"] .clock-widget,
+    [data-theme="msdos-3270"] .teaser-section,
+    [data-theme="msdos-3270"] .info-section,
+    [data-theme="msdos-3270"] .credito-residuo-section {
+      box-shadow: inset 0 0 0 1px rgba(0,255,65,0.25), var(--shadow-sm);
+    }
+    [data-theme="3270-w"] .card,
+    [data-theme="3270-w"] .results-card,
+    [data-theme="3270-w"] .clock-widget,
+    [data-theme="3270-w"] .teaser-section,
+    [data-theme="3270-w"] .info-section,
+    [data-theme="3270-w"] .credito-residuo-section {
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25), var(--shadow-sm);
+    }
+    [data-theme="3270-b"] .card,
+    [data-theme="3270-b"] .results-card,
+    [data-theme="3270-b"] .clock-widget,
+    [data-theme="3270-b"] .teaser-section,
+    [data-theme="3270-b"] .info-section,
+    [data-theme="3270-b"] .credito-residuo-section {
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10), var(--shadow-sm);
+    }
+
+    /* Topbar per 3270-B (bianca morbida) */
+    [data-theme="3270-b"] .topbar {
+      background: #f0f0f0;
+      border-bottom: 2px solid #000000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    [data-theme="3270-b"] .topbar-name {
+      color: #000000;
+      text-shadow: none;
+    }
+    [data-theme="3270-b"] .topbar-section {
+      color: #333333;
+    }
+    [data-theme="3270-b"] .topbar-logo {
+      border-color: #000000;
+      color: #000000;
+      background: rgba(0,0,0,0.05);
+    }
+    [data-theme="3270-b"] .topbar-divider {
+      background: #333333;
+    }
+    [data-theme="3270-b"] .topbar-btn {
+      border-color: #000000;
+      color: #000000;
+      background: transparent;
+      text-shadow: none;
+    }
+    [data-theme="3270-b"] .topbar-btn:hover {
+      background: rgba(0,0,0,0.08);
+      border-color: #000000;
+    }
+
+    /* Topbar per 3270 e 3270-W (nere) */
+    [data-theme="msdos-3270"] .topbar,
+    [data-theme="3270-w"] .topbar {
+      box-shadow: 0 2px 0 #ffffff;
+      background: #000000;
+    }
+    [data-theme="msdos-3270"] .topbar-name {
+      color: #00ff41;
+      text-shadow: 0 0 10px rgba(0,255,65,0.5);
+    }
+    [data-theme="3270-w"] .topbar-name {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+    [data-theme="msdos-3270"] .topbar-section {
+      color: #33cc66;
+    }
+    [data-theme="3270-w"] .topbar-section {
+      color: #aaaaaa;
+    }
+    [data-theme="msdos-3270"] .topbar-btn,
+    [data-theme="3270-w"] .topbar-btn {
+      border-radius: 0;
+      border-color: #2a2a2a;
+      background: transparent;
+      text-shadow: 0 0 6px rgba(255,255,255,0.3);
+    }
+    [data-theme="msdos-3270"] .topbar-btn {
+      color: #00ff41;
+    }
+    [data-theme="3270-w"] .topbar-btn {
+      color: #ffffff;
+    }
+    [data-theme="msdos-3270"] .topbar-btn:hover,
+    [data-theme="3270-w"] .topbar-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: #ffffff;
+    }
+
+    /* Input per 3270-B */
+    [data-theme="3270-b"] input[type=number] {
+      border-radius: 0;
+      background: #f8f8f8;
+      border-color: #cccccc;
+      color: #000000;
+      text-shadow: none;
+    }
+    [data-theme="3270-b"] input[type=number]:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.15);
+      background: #ffffff;
+    }
+
+    [data-theme="msdos-3270"] input[type=number],
+    [data-theme="3270-w"] input[type=number] {
+      border-radius: 0;
+      background: #0a0a0a;
+      border-color: #2a2a2a;
+      text-shadow: 0 0 6px rgba(255,255,255,0.2);
+    }
+    [data-theme="msdos-3270"] input[type=number] {
+      color: #00ff41;
+    }
+    [data-theme="3270-w"] input[type=number] {
+      color: #ffffff;
+    }
+    [data-theme="msdos-3270"] input[type=number]:focus,
+    [data-theme="3270-w"] input[type=number]:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+      background: #000000;
+    }
+
+    /* Pulsanti per 3270-B */
+    [data-theme="3270-b"] .btn {
+      border-radius: 0;
+    }
+    [data-theme="3270-b"] .btn-primary {
+      background: #000000;
+      color: #f0f0f0;
+      box-shadow: 0 0 20px rgba(0,0,0,0.15);
+      text-shadow: none;
+    }
+    [data-theme="3270-b"] .btn-primary:hover {
+      background: #333333;
+      box-shadow: 0 0 30px rgba(0,0,0,0.25);
+    }
+    [data-theme="3270-b"] .btn-secondary {
+      border-color: #000000;
+      background: transparent;
+      color: #000000;
+    }
+    [data-theme="3270-b"] .btn-secondary:hover {
+      background: rgba(0,0,0,0.06);
+    }
+    [data-theme="3270-b"] .btn-danger {
+      border-color: #cc0000;
+      color: #cc0000;
+      background: transparent;
+    }
+    [data-theme="3270-b"] .btn-danger:hover {
+      background: rgba(204,0,0,0.06);
+    }
+
+    [data-theme="msdos-3270"] .btn,
+    [data-theme="3270-w"] .btn {
+      border-radius: 0;
+    }
+    [data-theme="msdos-3270"] .btn-primary {
+      background: #00ff41;
+      color: #000000;
+      box-shadow: 0 0 20px rgba(0,255,65,0.3);
+      text-shadow: none;
+    }
+    [data-theme="3270-w"] .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+      text-shadow: none;
+    }
+    [data-theme="msdos-3270"] .btn-primary:hover {
+      background: #66ff88;
+      box-shadow: 0 0 30px rgba(0,255,65,0.5);
+    }
+    [data-theme="3270-w"] .btn-primary:hover {
+      background: #cccccc;
+      box-shadow: 0 0 30px rgba(255,255,255,0.5);
+    }
+    [data-theme="msdos-3270"] .btn-secondary,
+    [data-theme="3270-w"] .btn-secondary {
+      border-color: #ffffff;
+      background: transparent;
+      color: #ffffff;
+    }
+    [data-theme="msdos-3270"] .btn-secondary:hover,
+    [data-theme="3270-w"] .btn-secondary:hover {
+      background: rgba(255,255,255,0.08);
+    }
+    [data-theme="msdos-3270"] .btn-danger,
+    [data-theme="3270-w"] .btn-danger {
+      border-color: #ff5555;
+      color: #ff5555;
+      background: transparent;
+    }
+    [data-theme="msdos-3270"] .btn-danger:hover,
+    [data-theme="3270-w"] .btn-danger:hover {
+      background: rgba(255,85,85,0.08);
+    }
+
+    [data-theme="msdos-3270"] tbody tr:nth-child(even),
+    [data-theme="3270-w"] tbody tr:nth-child(even) {
+      background: rgba(255,255,255,0.04);
+    }
+    [data-theme="3270-b"] tbody tr:nth-child(even) {
+      background: rgba(0,0,0,0.03);
+    }
+
+    [data-theme="msdos-3270"] .credito-residuo-value {
+      color: #00ff41;
+      text-shadow: 0 0 12px rgba(0,255,65,0.4);
+    }
+    [data-theme="3270-w"] .credito-residuo-value {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255,255,255,0.4);
+    }
+    [data-theme="3270-b"] .credito-residuo-value {
+      color: #000000;
+      text-shadow: 0 0 12px rgba(0,0,0,0.10);
+    }
+
+    [data-theme="msdos-3270"] .section-label,
+    [data-theme="3270-w"] .section-label {
+      color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .section-label {
+      color: #333333;
+    }
+    [data-theme="msdos-3270"] .section-label::after,
+    [data-theme="3270-w"] .section-label::after,
+    [data-theme="3270-b"] .section-label::after {
+      background: #cccccc;
+    }
+
+    [data-theme="msdos-3270"] .result-value {
+      color: #00ff41;
+      text-shadow: 0 0 8px rgba(0,255,65,0.3);
+    }
+    [data-theme="3270-w"] .result-value {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255,255,255,0.3);
+    }
+    [data-theme="3270-b"] .result-value {
+      color: #000000;
+      text-shadow: 0 0 4px rgba(0,0,0,0.05);
+    }
+
+    [data-theme="msdos-3270"] .result-label,
+    [data-theme="3270-w"] .result-label {
+      color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .result-label {
+      color: #333333;
+    }
+
+    [data-theme="msdos-3270"] .card-section-title,
+    [data-theme="3270-w"] .card-section-title {
+      border-bottom-color: #2a2a2a;
+      color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .card-section-title {
+      border-bottom-color: #cccccc;
+      color: #333333;
+    }
+
+    [data-theme="msdos-3270"] .card-section-title-icon,
+    [data-theme="3270-w"] .card-section-title-icon {
+      border-color: #ffffff;
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+    }
+    [data-theme="3270-b"] .card-section-title-icon {
+      border-color: #000000;
+      background: rgba(0,0,0,0.05);
+      color: #000000;
+    }
+
+    [data-theme="msdos-3270"] .progress-bar {
+      background: #00ff41;
+      box-shadow: 0 0 16px rgba(0,255,65,0.4);
+    }
+    [data-theme="3270-w"] .progress-bar {
+      background: #ffffff;
+      box-shadow: 0 0 16px rgba(255,255,255,0.4);
+    }
+    [data-theme="3270-b"] .progress-bar {
+      background: #000000;
+      box-shadow: 0 0 16px rgba(0,0,0,0.15);
+    }
+
+    [data-theme="msdos-3270"] .progress-label span:last-child {
+      color: #00ff41;
+    }
+    [data-theme="3270-w"] .progress-label span:last-child {
+      color: #ffffff;
+    }
+    [data-theme="3270-b"] .progress-label span:last-child {
+      color: #000000;
+    }
+
+    [data-theme="msdos-3270"] .clock-widget::before {
+      background: #00ff41;
+      box-shadow: 0 0 16px rgba(0,255,65,0.5);
+    }
+    [data-theme="3270-w"] .clock-widget::before {
+      background: #ffffff;
+      box-shadow: 0 0 16px rgba(255,255,255,0.5);
+    }
+    [data-theme="3270-b"] .clock-widget::before {
+      background: #000000;
+      box-shadow: 0 0 16px rgba(0,0,0,0.15);
+    }
+
+    [data-theme="msdos-3270"] .digital-clock {
+      color: #00ff41;
+      text-shadow: 0 0 16px rgba(0,255,65,0.5);
+    }
+    [data-theme="3270-w"] .digital-clock {
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(255,255,255,0.5);
+    }
+    [data-theme="3270-b"] .digital-clock {
+      color: #000000;
+      text-shadow: 0 0 16px rgba(0,0,0,0.10);
+    }
+
+    [data-theme="msdos-3270"] .clock-timezone {
+      color: #33cc66;
+    }
+    [data-theme="3270-w"] .clock-timezone {
+      color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .clock-timezone {
+      color: #333333;
+    }
+
+    [data-theme="msdos-3270"] .teaser-section::before,
+    [data-theme="3270-w"] .teaser-section::before,
+    [data-theme="3270-b"] .teaser-section::before {
+      background: #ffaa33;
+      box-shadow: 0 0 16px rgba(255,170,51,0.4);
+    }
+
+    [data-theme="msdos-3270"] .teaser-header,
+    [data-theme="3270-w"] .teaser-header,
+    [data-theme="3270-b"] .teaser-header {
+      color: #cc6600;
+    }
+
+    [data-theme="msdos-3270"] .teaser-badge,
+    [data-theme="3270-w"] .teaser-badge,
+    [data-theme="3270-b"] .teaser-badge {
+      border-color: #cc6600;
+      color: #cc6600;
+      background: rgba(204,102,0,0.08);
+    }
+
+    [data-theme="msdos-3270"] .highlight-teaser-save,
+    [data-theme="3270-w"] .highlight-teaser-save,
+    [data-theme="3270-b"] .highlight-teaser-save {
+      border-color: #cc6600 !important;
+      border-left-color: #cc6600 !important;
+      background: rgba(204,102,0,0.08) !important;
+    }
+
+    [data-theme="msdos-3270"] .highlight-negative,
+    [data-theme="3270-w"] .highlight-negative,
+    [data-theme="3270-b"] .highlight-negative {
+      color: #cc0000 !important;
+      text-shadow: 0 0 12px rgba(204,0,0,0.2) !important;
+    }
+
+    [data-theme="msdos-3270"] .payments-made-highlight .result-value {
+      color: #00ff41;
+    }
+    [data-theme="3270-w"] .payments-made-highlight .result-value {
+      color: #ffffff;
+    }
+    [data-theme="3270-b"] .payments-made-highlight .result-value {
+      color: #000000;
+    }
+
+    [data-theme="msdos-3270"] .payments-remaining-highlight .result-value {
+      color: #55ff77;
+    }
+    [data-theme="3270-w"] .payments-remaining-highlight .result-value {
+      color: #55ff77;
+    }
+    [data-theme="3270-b"] .payments-remaining-highlight .result-value {
+      color: #006633;
+    }
+
+    [data-theme="msdos-3270"] .fido-base-highlight,
+    [data-theme="3270-w"] .fido-base-highlight {
+      border-left-color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .fido-base-highlight {
+      border-left-color: #999999;
+    }
+
+    [data-theme="msdos-3270"] .teaser-highlight,
+    [data-theme="3270-w"] .teaser-highlight {
+      background: rgba(255,255,255,0.04) !important;
+      border-left: 3px solid #55ff77;
+    }
+    [data-theme="3270-b"] .teaser-highlight {
+      background: rgba(0,102,51,0.05) !important;
+      border-left: 3px solid #006633;
+    }
+
+    [data-theme="msdos-3270"] .info-list li::before,
+    [data-theme="3270-w"] .info-list li::before {
+      color: #ffffff;
+    }
+    [data-theme="3270-b"] .info-list li::before {
+      color: #000000;
+    }
+
+    [data-theme="msdos-3270"] .disclaimer-text,
+    [data-theme="3270-w"] .disclaimer-text {
+      border-top-color: #2a2a2a;
+      color: #aaaaaa;
+    }
+    [data-theme="3270-b"] .disclaimer-text {
+      border-top-color: #cccccc;
+      color: #333333;
+    }
+    [data-theme="msdos-3270"] .disclaimer-text strong,
+    [data-theme="3270-w"] .disclaimer-text strong {
+      color: #ffffff;
+    }
+    [data-theme="3270-b"] .disclaimer-text strong {
+      color: #000000;
+    }
+
+    /* ── STILI GENERALI (non tematici) ─────────────────── */
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── MATRIX RAIN — sfondo, attivo solo su tema GREEN 3270
+       e in modalità CAMOUFLAGE. Resta dietro a topbar/card/container
+       (z-index negativo + stacking statico), quindi non copre mai
+       il simulatore: appare solo nei margini/spazi attorno. ───── */
+    #matrixRainCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      display: none;
+    }
+    html[data-theme="msdos-3270"] #matrixRainCanvas,
+    body.camouflage-mode #matrixRainCanvas {
+      display: block;
+    }
+    /* quando il rain è attivo, lo sfondo di body diventa trasparente
+       per lasciarlo intravedere attorno ai pannelli (che hanno già
+       un proprio sfondo opaco e quindi non vengono coperti) */
+    html[data-theme="msdos-3270"] body,
+    body.camouflage-mode {
+      background: transparent !important;
+    }
+    html[data-theme="msdos-3270"],
+    html:has(body.camouflage-mode) {
+      background: #000000;
+    }
+
+    .topbar {
+      background: var(--accent);
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-logo {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .topbar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .topbar-section {
+      font-size: 11px;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.9);
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'IBM Plex Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .topbar-btn:hover {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.45);
+    }
+
+    .topbar-btn.danger-btn {
+      border-color: rgba(255,100,100,0.4);
+      background: rgba(180,50,50,0.25);
+    }
+    .topbar-btn.danger-btn:hover {
+      background: rgba(180,50,50,0.45);
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 24px 20px; }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 2px;
+      margin-top: 8px;
+    }
+
+    .clock-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 20px;
+      min-width: 240px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clock-widget::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    }
+
+    .digital-clock {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 3px;
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .clock-timezone {
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-container { grid-template-columns: 1.2fr 1fr; gap: 24px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:last-child { margin-bottom: 0; }
+
+    .card-section { margin-bottom: 20px; }
+    .card-section:last-child { margin-bottom: 0; }
+
+    .card-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-section-title-icon {
+      width: 20px;
+      height: 20px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .tooltip-container {
+      position: relative;
+      display: inline-block;
+      margin-left: 4px;
+    }
+
+    .tooltip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      background: var(--border);
+      color: var(--text-muted);
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: help;
+      font-style: normal;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      z-index: 1000;
+      bottom: 130%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 4px;
+      width: 240px;
+      font-size: 11px;
+      line-height: 1.5;
+      transition: opacity 0.15s;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .tooltip-text::after {
+      content: '';
+      position: absolute;
+      top: 100%; left: 50%;
+      margin-left: -5px;
+      border: 5px solid transparent;
+      border-top-color: var(--text);
+    }
+
+    .tooltip-container:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group label.required::after {
+      content: ' ●';
+      color: var(--accent);
+      font-size: 8px;
+      vertical-align: middle;
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 400;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      appearance: textfield;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-hint {
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-top: 4px;
+      display: block;
+      letter-spacing: 0.02em;
+    }
+
+    .credito-residuo-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .credito-residuo-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .credito-residuo-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      text-align: center;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(26,58,110,0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+      box-shadow: 0 4px 12px rgba(26,58,110,0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      transform: translateY(-1px);
+    }
+
+    .teaser-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .teaser-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), #f0c060);
+    }
+
+    .teaser-header {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--warning);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .teaser-badge {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .teaser-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .teaser-grid { grid-template-columns: 1fr; }
+    }
+
+    .teaser-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .info-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .info-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .info-list {
+      list-style: none;
+      padding: 0; margin: 0;
+    }
+
+    .info-list li {
+      padding: 4px 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .info-list li::before {
+      content: '—';
+      color: var(--accent);
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+
+    .disclaimer-text {
+      font-size: 10px;
+      color: var(--text-faint);
+      line-height: 1.5;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-style: italic;
+    }
+
+    .message-area {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      display: none;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .message-area.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .message-area.info {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .loading { display: none; text-align: center; padding: 32px; }
+
+    .loading-spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border);
+      border-top: 2px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading p {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .results { display: none; }
+
+    .results-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .results-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .progress-container {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .progress-label span:last-child {
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .progress-bar-wrapper {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .result-box {
+      padding: 14px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .result-box:hover { border-color: var(--border-strong); }
+
+    .result-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 6px 0 4px;
+      color: var(--text);
+    }
+
+    .result-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .fido-base-highlight {
+      border-color: var(--border-strong);
+      border-left: 3px solid var(--text-muted);
+    }
+
+    .payments-made-highlight {
+      border-color: var(--accent);
+      border-left: 3px solid var(--accent);
+    }
+    .payments-made-highlight .result-value { color: var(--accent); }
+
+    .payments-remaining-highlight {
+      border-color: var(--success);
+      border-left: 3px solid var(--success);
+    }
+    .payments-remaining-highlight .result-value { color: var(--success); }
+
+    .highlight-teaser-save {
+      border-color: var(--warning) !important;
+      border-left: 3px solid var(--warning) !important;
+      background: var(--warning-soft) !important;
+    }
+    .highlight-teaser-save .result-value { color: var(--warning); }
+
+    .highlight-negative { color: var(--danger) !important; font-weight: 700; }
+
+    .chart-block {
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .chart-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .pie-chart-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .amort-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .amort-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: none;
+      max-height: 600px;
+      position: relative;
+    }
+
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      min-width: 580px;
+      font-size: 10px;
+    }
+
+    thead tr {
+      background: var(--surface-2);
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    th {
+      padding: 6px 6px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+      background: var(--surface-2);
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 9px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody tr:nth-child(even) { background: rgba(0,0,0,0.015); }
+
+    .teaser-highlight {
+      background: rgba(21, 99, 58, 0.06) !important;
+      border-left: 3px solid var(--success);
+    }
+
+    /* ── CAMOUFLAGE CORRETTO ── */
+    .camouflage-hidden { display: none !important; }
+
+    body.camouflage-mode .simulator-content-wrapper { display: none !important; }
+    body.camouflage-mode .page-header-left { display: none !important; }
+    body.camouflage-mode .page-header {
+      justify-content: center;
+      min-height: 80vh;
+      align-items: center;
+    }
+    body.camouflage-mode .clock-widget {
+      transform: scale(1.3);
+      transform-origin: center;
+    }
+    body.camouflage-mode .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 80vh;
+    }
+
+    .timeout-indicator {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      font-size: 11px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      z-index: 1000;
+      color: var(--text-muted);
+    }
+
+    .timeout-bar {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .timeout-progress {
+      height: 100%;
+      background: var(--accent);
+      transition: width 1s linear;
+    }
+
+    /* Scrollbar personalizzata per la tabella */
+    .table-wrapper::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .table-wrapper::-webkit-scrollbar-track {
+      background: var(--border);
+      border-radius: 3px;
+    }
+    .table-wrapper::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+    .table-wrapper::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-light);
+    }
+
+    /* Indicatore di caricamento progressivo per la tabella */
+    .table-loading-indicator {
+      display: none;
+      text-align: center;
+      padding: 16px;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-loading-indicator .spinner-small {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top: 2px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    /* Badge INFINITO */
+    .infinity-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--surface);
+      padding: 2px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 2px;
+      margin-left: 8px;
+    }
+
+    @media (max-width: 639px) {
+      .topbar-name { display: none; }
+      .topbar-divider { display: none; }
+      .topbar-section { display: none; }
+      .topbar { padding: 0 16px; }
+      .container { padding: 16px 14px; }
+      .page-header { flex-direction: column; }
+      .clock-widget { width: 100%; min-width: auto; }
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .results-card { padding: 16px; }
+      .button-group { grid-template-columns: 1fr 1fr; }
+      .table-wrapper { max-height: 350px; }
+      td { font-size: 8px; padding: 3px 4px; }
+      th { font-size: 7px; padding: 4px 4px; }
+      body.camouflage-mode .clock-widget { transform: scale(1.1); }
+    }
+
+    @media print {
+      .topbar, .topbar-controls, .btn, .teaser-section, .timeout-indicator,
+      .results-actions, #togglePaymentsTableBtn, .chart-block { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .card { box-shadow: none !important; }
+      .results { display: block !important; }
+      #paymentsTableWrapper { display: block !important; max-height: none !important; }
+      .result-box { break-inside: avoid; }
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--accent, #2563eb);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    input.input-error { border-color: var(--danger, #dc2626) !important; }
+    .field-error {
+      display: none;
+      color: var(--danger, #dc2626);
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .field-error.show { display: block; }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .results-actions .btn { width: auto; padding: 8px 16px; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar" id="topbarEl">
+    <div class="topbar-brand">
+      <div class="topbar-logo">⬡</div>
+      <span class="topbar-name">FinStruments</span>
+      <div class="topbar-divider"></div>
+      <span class="topbar-section">Revolving Simulator <span class="infinity-badge">∞</span></span>
+    </div>
+    <div class="topbar-controls">
+      <button class="topbar-btn" id="themeToggle" type="button" aria-label="Cambia tema 3270">
+        <span id="themeIcon" aria-hidden="true">⬛</span>
+        <span id="themeLabel">3270-B</span>
+      </button>
+      <button class="topbar-btn" id="camouflageToggle" type="button" aria-label="Attiva o disattiva modalità camouflage">
+        <span id="camouflageIcon" aria-hidden="true">👁</span>
+        <span id="camouflageLabel">Camouflage</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Simulatore Carta di Credito Revolving <span style="font-size:16px;color:var(--accent);">∞</span></div>
+        <div class="page-subtitle">Calcolo del piano di ammortamento con analisi TAN / TAEG — <strong>Calcolo illimitato ∞</strong></div>
+        <div class="page-badge">
+          <span>●</span> Uso interno — strumento educativo — <strong>∞ rate calcolabili</strong>
+        </div>
+      </div>
+      <div class="clock-widget">
+        <div class="digital-clock" id="digitalClock">--:--:--</div>
+        <div class="clock-date" id="clockDate">--</div>
+        <div class="clock-timezone" id="clockTimezone">--</div>
+      </div>
+    </div>
+
+    <!-- SIMULATOR CONTENT WRAPPER -->
+    <div class="simulator-content-wrapper">
+
+      <form id="calculatorForm" novalidate>
+        <div class="grid-container">
+
+          <!-- LEFT COLUMN -->
+          <div>
+            <div class="section-label">Parametri di input</div>
+            <div class="card">
+              <div class="card-section">
+                <div class="card-section-title">
+                  <span class="card-section-title-icon">▦</span>
+                  Parametri Principali
+                  <span class="tooltip-container">
+                    <span class="tooltip-icon">?</span>
+                    <span class="tooltip-text">Inserisci i dati principali della tua carta revolving</span>
+                  </span>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="creditLine" class="required">Linea di credito (EUR)</label>
+                    <input id="creditLine" type="number" min="0" step="0.01" placeholder="5000" aria-describedby="creditLine-hint creditLine-error" />
+                    <span class="form-hint" id="creditLine-hint">Fido massimo concesso</span>
+                    <span class="field-error" id="creditLine-error" role="alert"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="balance" class="required">Saldo rateizzato (EUR)</label>
+                    <input id="balance" type="number" min="0" step="0.01" placeholder="2500" aria-describedby="balance-hint balance-error" />
+                    <span class="form-hint" id="balance-hint">Importo da rateizzare</span>
+                    <span class="field-error" id="balance-error" role="alert"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="monthlyPayment" class="required">Rata mensile (EUR)</label>
+                    <input id="monthlyPayment" type="number" min="0" step="0.01" placeholder="150" aria-describedby="monthlyPayment-hint monthlyPayment-error" />
+                    <span class="form-hint" id="monthlyPayment-hint">Importo fisso mensile</span>
+                    <span class="field-error" id="monthlyPayment-error" role="alert"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="credito-residuo-section">
+                <div class="credito-residuo-label">Credito residuo disponibile</div>
+                <div id="creditoResiduoValue" class="credito-residuo-value">0,00 EUR</div>
+              </div>
+
+              <div class="card-section">
+                <div class="card-section-title">
+                  <span class="card-section-title-icon">%</span>
+                  Tassi e Costi
+                  <span class="tooltip-container">
+                    <span class="tooltip-icon">?</span>
+                    <span class="tooltip-text">TAN = tasso interesse puro</span>
+                  </span>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="annualRate" class="required">TAN Nominale (%)</label>
+                    <input id="annualRate" type="number" min="0" step="0.01" placeholder="12.50" aria-describedby="annualRate-hint annualRate-error" />
+                    <span class="form-hint" id="annualRate-hint">Tasso Annuo Nominale</span>
+                    <span class="field-error" id="annualRate-error" role="alert"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="monthlyFee" class="required">Spesa mensile (EUR)</label>
+                    <input id="monthlyFee" type="number" min="0" step="0.01" placeholder="1.25" value="1.25" />
+                    <span class="form-hint">Costo fisso mensile</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-section">
+                <div class="card-section-title">
+                  <span class="card-section-title-icon">+</span>
+                  Costi Accessori
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="stampDuty">Imposta di bollo (EUR)</label>
+                    <input id="stampDuty" type="number" min="0" step="0.01" placeholder="2.00" />
+                    <span class="form-hint">Se saldo &gt; 77,47 EUR</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="additionalCosts">Altri costi annuali (EUR)</label>
+                    <input id="additionalCosts" type="number" min="0" step="0.01" placeholder="0" />
+                    <span class="form-hint">Costi aggiuntivi annuali</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-group">
+              <button type="submit" id="calculateButton" class="btn btn-primary">Calcola Piano ∞</button>
+              <button type="button" id="resetButton" class="btn btn-danger">Azzera Tutto</button>
+            </div>
+
+            <div id="messageArea" class="message-area"></div>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div>
+            <div class="section-label">Opzioni avanzate</div>
+            <div class="card">
+              <div class="card-section">
+                <div class="card-section-title">
+                  <span class="card-section-title-icon">⊕</span>
+                  Importazioni Avanzate
+                </div>
+                <div class="form-group">
+                  <label for="initialStatement">Commissione iniziale (EUR)</label>
+                  <input id="initialStatement" type="number" min="0" step="0.01" placeholder="0" />
+                  <span class="form-hint">Costo iniziale trattenuto</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="teaser-section">
+              <div class="teaser-header">
+                ◈ Promozione
+                <span class="teaser-badge">TEASER RATE</span>
+              </div>
+              <div class="teaser-grid">
+                <div class="form-group">
+                  <label for="teaserMonths">Durata teaser (mesi)</label>
+                  <input id="teaserMonths" type="number" min="0" step="1" placeholder="0" />
+                </div>
+                <div class="form-group">
+                  <label for="teaserRate">TAN teaser (%)</label>
+                  <input id="teaserRate" type="number" min="0" step="0.01" placeholder="0" />
+                </div>
+              </div>
+              <div class="teaser-buttons">
+                <button type="button" id="calculateTeaserBtn" class="btn btn-secondary">Applica</button>
+                <button type="button" id="disableTeaserBtn" class="btn btn-danger">Disattiva</button>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-title">Informazioni sui calcoli</div>
+              <ul class="info-list">
+                <li>Metodo: Calcolo secondo le formule di ammortamento francese (rata costante)</li>
+                <li>TAEG: Calcolato secondo la normativa europea (APR) tramite IRR annualizzato</li>
+                <li>Rimborso rate mensili costanti</li>
+                <li>Spese gestione mensile 1.25€</li>
+              </ul>
+              <div class="disclaimer-text" style="border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px;">
+                <strong>Nota Importante:</strong> Questo simulatore è uno strumento a scopo educativo pensato per offrire un supporto orientativo nella gestione finanziaria. I risultati forniti non garantiscono l'assoluta precisione dei calcoli e non sostituiscono una consulenza professionale qualificata. Lo sviluppatore non si assume nessuna responsabilità.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+      <!-- LOADING -->
+      <div class="loading" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <p>Elaborazione in corso <span style="font-size:14px;">∞</span></p>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="results" class="results" role="region" aria-label="Risultati della simulazione" aria-live="polite">
+        <div class="results-card">
+          <div class="results-header">
+            <div class="results-title">Risultati della Simulazione <span class="infinity-badge">∞</span></div>
+            <div class="results-actions">
+              <button type="button" id="printPdfBtn" class="btn btn-secondary" aria-label="Stampa o salva il riepilogo in PDF">Stampa / PDF</button>
+            </div>
+          </div>
+
+          <!-- PROGRESS -->
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-label">
+              <span>Avanzamento rimborso</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- KPI GRID -->
+          <div class="results-grid">
+            <div class="result-box fido-base-highlight">
+              <div class="result-label">Rate del Fido Base</div>
+              <div id="baseFidoTotalPaymentsValue" class="result-value">-</div>
+            </div>
+            <div class="result-box payments-made-highlight">
+              <div class="result-label">Rate Pagate</div>
+              <div id="paymentsMadeValue" class="result-value">-</div>
+            </div>
+            <div class="result-box payments-remaining-highlight">
+              <div class="result-label">Rate Rimanenti</div>
+              <div id="paymentsRemainingValue" class="result-value">-</div>
+            </div>
+            <div class="result-box" id="paymentsSavedBox" style="display:none;">
+              <div class="result-label">Risparmio Teaser</div>
+              <div id="paymentsSavedValue" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">Durata Totale</div>
+              <div id="loanDuration" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">TAN</div>
+              <div id="tanValue" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">TAEG</div>
+              <div id="taegComparison" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">Differenza TAEG–TAN</div>
+              <div id="differenceTanTaeg" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">Costo Totale</div>
+              <div id="totalCost" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">Interessi Totali</div>
+              <div id="totalInterest" class="result-value">-</div>
+            </div>
+            <div class="result-box">
+              <div class="result-label">Costi Accessori</div>
+              <div id="totalFees" class="result-value">-</div>
+            </div>
+          </div>
+
+          <!-- PIE CHART -->
+          <div class="chart-block chart-container" id="chartContainer">
+            <div class="chart-title">Composizione del Costo Totale</div>
+            <div class="pie-chart-wrapper">
+              <canvas id="pieChart" width="160" height="160"></canvas>
+              <div class="pie-legend" id="pieLegend"></div>
+            </div>
+          </div>
+
+          <!-- AMORTIZATION TABLE - OTTIMIZZATA PER 99.999 RATE -->
+          <div>
+            <div class="amort-header">
+              <div class="amort-title">Piano di Ammortamento <span id="totalRatesCount" style="font-weight:400;text-transform:none;font-size:10px;color:var(--text-faint);"></span></div>
+              <button type="button" id="togglePaymentsTableBtn" class="btn btn-secondary" style="width:auto; padding: 6px 14px; font-size: 10px;">Mostra</button>
+            </div>
+            <div class="table-wrapper" id="paymentsTableWrapper">
+              <div class="table-loading-indicator" id="tableLoadingIndicator">
+                <span class="spinner-small"></span> Caricamento rate in corso...
+              </div>
+              <table id="paymentsTable">
+                <thead>
+                  <tr>
+                    <th>Rata</th>
+                    <th>Interessi</th>
+                    <th>Capitale</th>
+                    <th>Costi</th>
+                    <th>Totale Rata</th>
+                    <th>Debito Residuo</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div> <!-- /simulator-content-wrapper -->
+
+  </div> <!-- /container -->
+
+  <!-- TIMEOUT INDICATOR -->
+  <div class="timeout-indicator" id="timeoutIndicator">
+    <span>Camouflage tra <strong id="timeoutSeconds">10</strong>s</span>
+    <div class="timeout-bar"><div class="timeout-progress" id="timeoutProgress"></div></div>
+  </div>
+
+  <script>
+    // ============================================================
+    // TEMA 3270 – SOLO TRE VARIANTI
+    // ============================================================
+    const THEMES = ['3270-b', 'msdos-3270', '3270-w'];
+    const THEME_LABELS = {
+      '3270-b': '3270-B',
+      'msdos-3270': '3270 (green)',
+      '3270-w': '3270-W'
+    };
+    const THEME_ICONS  = {
+      '3270-b': '⬛',
+      'msdos-3270': '🖥️',
+      '3270-w': '⚪'
+    };
+
+    function initTheme() {
+      const saved = localStorage.getItem('theme');
+      let theme = '3270-b';
+      if (saved && THEMES.includes(saved)) {
+        theme = saved;
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      updateThemeUI(theme);
+    }
+
+    function updateThemeUI(theme) {
+      document.getElementById('themeIcon').textContent  = THEME_ICONS[theme];
+      document.getElementById('themeLabel').textContent = THEME_LABELS[theme];
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      const current = document.documentElement.getAttribute('data-theme');
+      const idx  = THEMES.indexOf(current);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      document.documentElement.setAttribute('data-theme', next);
+      updateThemeUI(next);
+      localStorage.setItem('theme', next);
+    });
+
+    // ── CAMOUFLAGE CORRETTO ──
+    let idleTimer = null;
+    let countdownInterval = null;
+    const IDLE_SEC = 30;
+
+    function resetIdle() {
+      clearTimeout(idleTimer);
+      clearInterval(countdownInterval);
+      document.getElementById('timeoutIndicator').style.display = 'none';
+      if (!document.body.classList.contains('camouflage-mode')) {
+        idleTimer = setTimeout(startCamouflageCountdown, (IDLE_SEC - 10) * 1000);
+      }
+    }
+
+    function startCamouflageCountdown() {
+      const ind   = document.getElementById('timeoutIndicator');
+      const secEl = document.getElementById('timeoutSeconds');
+      const prog  = document.getElementById('timeoutProgress');
+      ind.style.display = 'block';
+      let rem = 10;
+      secEl.textContent = rem;
+      prog.style.width  = '100%';
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        rem--;
+        secEl.textContent = rem;
+        prog.style.width  = (rem / 10 * 100) + '%';
+        if (rem <= 0) {
+          clearInterval(countdownInterval);
+          activateCamouflage();
+        }
+      }, 1000);
+    }
+
+    function activateCamouflage() {
+      document.body.classList.add('camouflage-mode');
+      document.getElementById('camouflageIcon').textContent  = '🙈';
+      document.getElementById('camouflageLabel').textContent = 'Normal';
+      document.getElementById('timeoutIndicator').style.display = 'none';
+      clearInterval(countdownInterval);
+    }
+
+    function deactivateCamouflage() {
+      document.body.classList.remove('camouflage-mode');
+      document.getElementById('camouflageIcon').textContent  = '👁';
+      document.getElementById('camouflageLabel').textContent = 'Camouflage';
+      document.getElementById('timeoutIndicator').style.display = 'none';
+      clearInterval(countdownInterval);
+      resetIdle();
+    }
+
+    document.getElementById('camouflageToggle').addEventListener('click', function () {
+      if (document.body.classList.contains('camouflage-mode')) {
+        deactivateCamouflage();
+      } else {
+        activateCamouflage();
+      }
+    });
+
+    // ── MATRIX RAIN BACKGROUND ──────────────────────────────────────
+    // Attivo solo quando il tema è "msdos-3270" (GREEN 3270) oppure
+    // quando è attiva la modalità camouflage (qualsiasi tema sia stato
+    // selezionato in precedenza). Resta sempre dietro al simulatore.
+    (function initMatrixRain() {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'matrixRainCanvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(canvas, document.body.firstChild);
+      const ctx = canvas.getContext('2d');
+
+      const CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const FONT_SIZE = 16;
+      let columns = 0;
+      let drops = [];
+
+      function resizeCanvas() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.ceil(canvas.width / FONT_SIZE);
+        drops = new Array(columns).fill(0).map(() => Math.floor(Math.random() * -50));
+      }
+
+      function drawFrame() {
+        ctx.fillStyle = 'rgba(0,0,0,0.07)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = FONT_SIZE + 'px "IBM Plex Mono", monospace';
+        for (let i = 0; i < columns; i++) {
+          const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+          const x = i * FONT_SIZE;
+          const y = drops[i] * FONT_SIZE;
+
+          // testa del filo più chiara, coda più tenue (effetto "rain")
+          ctx.fillStyle = '#c9ffd9';
+          ctx.fillText(char, x, y);
+          ctx.fillStyle = 'rgba(0,255,65,0.85)';
+          ctx.fillText(char, x, y - FONT_SIZE);
+
+          if (y > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      let rainInterval = null;
+
+      function isMatrixModeActive() {
+        return document.documentElement.getAttribute('data-theme') === 'msdos-3270' ||
+               document.body.classList.contains('camouflage-mode');
+      }
+
+      function setHtmlBlackBackground(active) {
+        document.documentElement.style.background = active ? '#000000' : '';
+      }
+
+      function updateMatrixState() {
+        const active = isMatrixModeActive();
+        setHtmlBlackBackground(active);
+        if (active) {
+          if (!rainInterval) {
+            resizeCanvas();
+            rainInterval = setInterval(drawFrame, 45);
+          }
+        } else if (rainInterval) {
+          clearInterval(rainInterval);
+          rainInterval = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (rainInterval) resizeCanvas();
+      });
+
+      // Osserva i cambi di tema (attributo data-theme su <html>) e i
+      // cambi di modalità camouflage (classe su <body>), senza dover
+      // modificare la logica esistente di initTheme/toggleTheme/camouflage.
+      new MutationObserver(updateMatrixState)
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      new MutationObserver(updateMatrixState)
+        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      updateMatrixState();
+    })();
+
+    // Reset idle su interazione utente
+    ['mousemove','keypress','click','touchstart'].forEach(ev =>
+      document.addEventListener(ev, resetIdle, { passive: true })
+    );
+
+    // ── OROLOGIO ───────────────────────────────────────────────────
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      const s = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('digitalClock').textContent = `${h}:${m}:${s}`;
+      const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('clockDate').textContent     = now.toLocaleDateString('it-IT', opts);
+      document.getElementById('clockTimezone').textContent = 'Fuso: ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ============================================================
+    // FUNZIONI DI CALCOLO — LOGICA MATEMATICA INTATTA - ILLIMITATA ∞
+    // ============================================================
+    function formatCurrency(v) { return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v); }
+    function formatPercent(v) {
+      let num = Number(v);
+      if (Math.abs(num) <= 1) num = num * 100;
+      return num.toFixed(2) + '%';
+    }
+    function roundCents(x) { return Math.round((x + 1e-12) * 100) / 100; }
+    function showMessage(text, type = 'error', timeout = 6000) {
+      const area = document.getElementById('messageArea');
+      area.className = 'message-area ' + type;
+      area.textContent = text;
+      area.style.display = 'block';
+      if (timeout) setTimeout(() => area.style.display = 'none', timeout);
+    }
+    function clearMessage() { document.getElementById('messageArea').style.display = 'none'; }
+
+    let teaserActive = false;
+    let teaserData   = { months: 0, rate: 0 };
+
+    function readForm() {
+      return {
+        creditLine:      Number(document.getElementById('creditLine').value)      || 0,
+        balance:         Number(document.getElementById('balance').value)          || 0,
+        monthlyPayment:  Number(document.getElementById('monthlyPayment').value)   || 0,
+        annualRate:      Number(document.getElementById('annualRate').value)       || 0,
+        initialStatement:Number(document.getElementById('initialStatement').value) || 0,
+        monthlyFee:      Number(document.getElementById('monthlyFee').value)       || 0,
+        stampDuty:       Number(document.getElementById('stampDuty').value)        || 0,
+        additionalCosts: Number(document.getElementById('additionalCosts').value)  || 0
+      };
+    }
+
+    // ─── FUNZIONE DI CALCOLO PRINCIPALE - ∞ ILLIMITATA ───
+    // NESSUN LIMITE DI RATE - CALCOLA FINO A ESTINZIONE COMPLETA
+    function _performAmortization(debt, payment, annualRate, initStmt, monthlyFee, stampDuty, addCosts, useTeaser, teaser) {
+      if (debt <= 0) return [];
+      const monthlyRate  = annualRate / 100 / 12;
+      const stampMonthly = debt > 77.47 ? stampDuty : 0;
+      const addMonthly   = addCosts / 12;
+      const fixedCosts   = monthlyFee + stampMonthly + addMonthly;
+      const minReq       = roundCents(debt * monthlyRate) + fixedCosts;
+      if (payment <= minReq - 1e-12) return [];
+
+      let curDebt  = debt;
+      const payments = [];
+      let n = 0;
+      
+      // ════════════════════════════════════════════════════════════
+      // ★★★ NESSUN LIMITE - CALCOLO ILLIMITATO ∞ ★★★
+      // Il ciclo continua FINO A ESTINZIONE COMPLETA del debito
+      // ════════════════════════════════════════════════════════════
+      while (curDebt > 0.001) {
+        n++;
+        let curRate  = monthlyRate;
+        if (useTeaser && n <= teaser.months) curRate = (teaser.rate / 100 / 12);
+        let interest = roundCents(curDebt * curRate);
+        let principal = payment - interest - fixedCosts;
+        principal = roundCents(Math.max(0, principal));
+        if (principal >= curDebt) principal = roundCents(curDebt);
+        let total = roundCents(interest + principal + fixedCosts);
+        curDebt   = roundCents(curDebt - principal);
+        payments.push({ number: n, interest, principal, fees: fixedCosts, total, remainingDebt: curDebt });
+      }
+      return payments;
+    }
+
+    function calculateAmortization(values, useTeaser, teaser) {
+      const payments = _performAmortization(values.balance, values.monthlyPayment, values.annualRate, values.initialStatement, values.monthlyFee, values.stampDuty, values.additionalCosts, useTeaser, teaser);
+      if (!payments.length && values.balance > 0) return null;
+      const totalInterest = roundCents(payments.reduce((s, p) => s + p.interest, 0));
+      const totalFees     = roundCents(payments.reduce((s, p) => s + p.fees, 0) + values.initialStatement);
+      const totalCost     = roundCents(payments.reduce((s, p) => s + p.total, 0) + values.initialStatement);
+      return { payments, totalInterest, totalFees, totalCost, totalPayments: payments.length };
+    }
+
+    function calculateBasePayments(values) {
+      const payments = _performAmortization(values.creditLine, values.monthlyPayment, values.annualRate, values.initialStatement, values.monthlyFee, values.stampDuty, values.additionalCosts, false, { months: 0, rate: 0 });
+      return payments.length;
+    }
+
+    function calculateTAEG(balance, initStmt, monthlyFee, stampDuty, addCosts, payments) {
+      const loan = balance;
+      if (loan <= 0) return null;
+      const flows = [loan - initStmt];
+      payments.forEach(p => flows.push(-p.total));
+      function npv(r) {
+        let sum = 0;
+        for (let t = 0; t < flows.length; t++) sum += flows[t] / Math.pow(1 + r, t);
+        return sum;
+      }
+      let irr = 0.01;
+      for (let i = 0; i < 200; i++) {
+        let npvVal = npv(irr);
+        if (Math.abs(npvVal) < 1e-9) break;
+        let deriv = 0;
+        for (let t = 1; t < flows.length; t++) deriv += -t * flows[t] / Math.pow(1 + irr, t + 1);
+        if (deriv === 0) break;
+        irr -= npvVal / deriv;
+        if (irr <= -0.99 || irr > 10) break;
+      }
+      if (irr <= -0.99 || !isFinite(irr)) return null;
+      return (Math.pow(1 + irr, 12) - 1) * 100;
+    }
+
+    function calculateCreditoResiduo(creditLine, balance) { return roundCents(Math.max(0, creditLine - balance)); }
+
+    function calculateAll(values) {
+      const amort = calculateAmortization(values, teaserActive, teaserData);
+      if (!amort) return null;
+      const baseTotal     = calculateBasePayments(values);
+      const paymentsMade  = Math.max(0, baseTotal - amort.totalPayments);
+      let interestSaved   = 0, paymentsSaved = 0;
+      if (teaserActive) {
+        const noTeaser = calculateAmortization(values, false, { months: 0, rate: 0 });
+        if (noTeaser) {
+          interestSaved = roundCents(noTeaser.totalInterest - amort.totalInterest);
+          paymentsSaved = noTeaser.totalPayments - amort.totalPayments;
+        }
+      }
+      const taeg = calculateTAEG(values.balance, values.initialStatement, values.monthlyFee, values.stampDuty, values.additionalCosts, amort.payments);
+      return {
+        payments: amort.payments,
+        totalInterest: amort.totalInterest,
+        totalFees: amort.totalFees,
+        totalCost: amort.totalCost,
+        baseFidoTotalPayments: baseTotal,
+        paymentsRemaining: amort.totalPayments,
+        paymentsMade,
+        interestSaved, paymentsSaved,
+        taeg, tan: values.annualRate,
+        creditoResiduo: calculateCreditoResiduo(values.creditLine, values.balance)
+      };
+    }
+
+    function drawPieChart(capital, interest, fees) {
+      const canvas = document.getElementById('pieChart');
+      const ctx    = canvas.getContext('2d');
+      const total  = capital + interest + fees;
+      if (total <= 0) return;
+      const data = [
+        { value: capital,  color: '#1A3A6E', label: 'Capitale' },
+        { value: interest, color: '#B91C1C', label: 'Interessi' },
+        { value: fees,     color: '#8E97A8', label: 'Costi' }
+      ];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let start = -Math.PI / 2;
+      const cx = 80, cy = 80, rad = 70;
+      data.forEach(seg => {
+        const angle = (seg.value / total) * 2 * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rad, start, start + angle);
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        start += angle;
+      });
+      const legend = document.getElementById('pieLegend');
+      legend.innerHTML = data.map(d =>
+        `<div class="legend-item"><div class="legend-color" style="background:${d.color}"></div><span>${d.label}: ${formatCurrency(d.value)} (${((d.value / total) * 100).toFixed(1)}%)</span></div>`
+      ).join('');
+    }
+
+    // ── FUNZIONE PER POPOLARE LA TABELLA IN MODO OTTIMIZZATO ──
+    function populateTable(payments, teaserActive, teaserData, maxDisplay) {
+      const tbody = document.getElementById('paymentsTableBody');
+      const loadingIndicator = document.getElementById('tableLoadingIndicator');
+      
+      // Mostra indicatore di caricamento se ci sono molte rate
+      if (payments.length > 1000) {
+        loadingIndicator.style.display = 'block';
+      }
+      
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          tbody.innerHTML = '';
+          
+          const displayPayments = payments.length > maxDisplay 
+            ? payments.slice(0, maxDisplay) 
+            : payments;
+          
+          // Aggiorna il contatore delle rate totali
+          const totalCount = payments.length;
+          document.getElementById('totalRatesCount').textContent = 
+            `(${totalCount.toLocaleString()} rate totali${payments.length > maxDisplay ? ` - mostrate prime ${maxDisplay.toLocaleString()}` : ''})`;
+          
+          const fragment = document.createDocumentFragment();
+          const chunkSize = 1000;
+          
+          function processChunk(startIndex) {
+            const endIndex = Math.min(startIndex + chunkSize, displayPayments.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+              const p = displayPayments[i];
+              const tr = document.createElement('tr');
+              if (teaserActive && p.number <= teaserData.months) tr.classList.add('teaser-highlight');
+              tr.innerHTML = `<td>${p.number}</td><td>${formatCurrency(p.interest)}</td><td>${formatCurrency(p.principal)}</td><td>${formatCurrency(p.fees)}</td><td>${formatCurrency(p.total)}</td><td>${formatCurrency(p.remainingDebt)}</td>`;
+              fragment.appendChild(tr);
+            }
+            
+            tbody.appendChild(fragment);
+            
+            const progress = Math.round((endIndex / displayPayments.length) * 100);
+            if (loadingIndicator.style.display === 'block') {
+              loadingIndicator.innerHTML = `<span class="spinner-small"></span> Caricamento rate in corso... ${progress}% (${endIndex.toLocaleString()}/${displayPayments.length.toLocaleString()})`;
+            }
+            
+            if (endIndex < displayPayments.length) {
+              requestAnimationFrame(() => processChunk(endIndex));
+            } else {
+              loadingIndicator.style.display = 'none';
+              
+              if (payments.length > maxDisplay) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="6" style="text-align:center;font-style:italic;padding:12px;background:var(--surface-2);">
+                  ... e altre ${(payments.length - maxDisplay).toLocaleString()} rate (limite visualizzazione ${maxDisplay.toLocaleString()} rate) — <strong>∞ calcolo illimitato</strong>
+                </td>`;
+                tbody.appendChild(tr);
+              }
+              
+              resolve();
+            }
+          }
+          
+          requestAnimationFrame(() => processChunk(0));
+        }, 50);
+      });
+    }
+
+    function displayResults(res, values) {
+      clearMessage();
+      document.getElementById('creditoResiduoValue').textContent             = formatCurrency(res.creditoResiduo);
+      document.getElementById('tanValue').textContent                         = formatPercent(res.tan);
+      document.getElementById('taegComparison').textContent                  = res.taeg ? formatPercent(res.taeg) : '-';
+      const diffEl = document.getElementById('differenceTanTaeg');
+      if (res.taeg) {
+        const diff = res.taeg - res.tan;
+        diffEl.textContent = formatPercent(diff);
+        if (diff > 2) diffEl.classList.add('highlight-negative');
+        else diffEl.classList.remove('highlight-negative');
+      } else diffEl.textContent = '-';
+      document.getElementById('totalInterest').textContent                   = formatCurrency(res.totalInterest);
+      document.getElementById('totalFees').textContent                       = formatCurrency(res.totalFees);
+      document.getElementById('totalCost').textContent                       = formatCurrency(res.totalCost);
+      document.getElementById('baseFidoTotalPaymentsValue').textContent      = res.baseFidoTotalPayments.toLocaleString();
+      document.getElementById('paymentsMadeValue').textContent               = res.paymentsMade.toLocaleString();
+      document.getElementById('paymentsRemainingValue').textContent          = res.paymentsRemaining.toLocaleString();
+      const progPercent = res.baseFidoTotalPayments > 0 ? Math.round((res.paymentsMade / res.baseFidoTotalPayments) * 100) : 0;
+      document.getElementById('progressPercent').textContent                 = progPercent + '%';
+      document.getElementById('progressBar').style.width                     = Math.min(100, progPercent) + '%';
+      const years  = Math.floor(res.baseFidoTotalPayments / 12);
+      const months = res.baseFidoTotalPayments % 12;
+      document.getElementById('loanDuration').textContent = [
+        years  ? `${years} ${years > 1 ? 'anni' : 'anno'}` : '',
+        months ? `${months} ${months > 1 ? 'mesi' : 'mese'}` : ''
+      ].filter(Boolean).join(' ') || (res.baseFidoTotalPayments > 0 ? `${res.baseFidoTotalPayments} mesi` : '-');
+      const savedBox = document.getElementById('paymentsSavedBox');
+      if (teaserActive && (res.paymentsSaved > 0 || res.interestSaved > 0.01)) {
+        savedBox.style.display = 'block';
+        if (res.paymentsSaved > 0) {
+          document.getElementById('paymentsSavedValue').textContent = `${res.paymentsSaved.toLocaleString()} rate (-${formatCurrency(res.interestSaved)})`;
+          savedBox.classList.add('highlight-teaser-save');
+        } else {
+          document.getElementById('paymentsSavedValue').textContent = formatCurrency(res.interestSaved);
+          savedBox.classList.remove('highlight-teaser-save');
+        }
+      } else savedBox.style.display = 'none';
+
+      const totalCapital = values.balance;
+      drawPieChart(totalCapital, res.totalInterest, res.totalFees);
+
+      // === TABELLA OTTIMIZZATA - 99.999 RATE VISIBILI ===
+      const MAX_DISPLAY_ROWS = 99999;
+      
+      populateTable(res.payments, teaserActive, teaserData, MAX_DISPLAY_ROWS).then(() => {
+        if (res.payments.length > 100) {
+          const wrapper = document.getElementById('paymentsTableWrapper');
+          if (wrapper.style.display === 'block') {
+            setTimeout(() => {
+              wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+          }
+        }
+      });
+      
+      window.__lastSim = { res, values };
+      document.getElementById('results').style.display = 'block';
+      
+      setTimeout(() => document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    // ── VALIDAZIONE INLINE ────────────────────────────────────────
+    function setFieldError(id, message) {
+      const input = document.getElementById(id);
+      const errEl = document.getElementById(id + '-error');
+      if (!input || !errEl) return;
+      if (message) {
+        input.classList.add('input-error');
+        input.setAttribute('aria-invalid', 'true');
+        errEl.textContent = message;
+        errEl.classList.add('show');
+      } else {
+        input.classList.remove('input-error');
+        input.removeAttribute('aria-invalid');
+        errEl.textContent = '';
+        errEl.classList.remove('show');
+      }
+    }
+
+    function validateInputsVisual() {
+      const v = readForm();
+      setFieldError('creditLine',     v.creditLine <= 0 ? 'Inserisci una linea di credito maggiore di 0.' : '');
+      setFieldError('balance',        v.balance <= 0 ? 'Inserisci un saldo da rateizzare maggiore di 0.' : '');
+      setFieldError('monthlyPayment', v.monthlyPayment <= 0 ? 'Inserisci una rata mensile maggiore di 0.' : '');
+      setFieldError('annualRate',     v.annualRate < 0 ? 'Il TAN non può essere negativo.' : '');
+      if (v.creditLine > 0 && v.balance > v.creditLine) {
+        setFieldError('balance', 'Il saldo supera la linea di credito disponibile.');
+      }
+    }
+
+    ['creditLine', 'balance', 'monthlyPayment', 'annualRate'].forEach(id => {
+      document.getElementById(id).addEventListener('blur', validateInputsVisual);
+    });
+
+    // ── STAMPA / PDF ──────────────────────────────────────────────
+    function printSummaryPdf() {
+      const sim = window.__lastSim;
+      if (!sim || !sim.res || !sim.res.payments || !sim.res.payments.length) {
+        showMessage('Esegui prima un calcolo per generare il riepilogo.', 'error');
+        return;
+      }
+      const { res, values } = sim;
+
+      const years  = Math.floor(res.baseFidoTotalPayments / 12);
+      const months = res.baseFidoTotalPayments % 12;
+      const durata = [
+        years  ? `${years} ${years > 1 ? 'anni' : 'anno'}` : '',
+        months ? `${months} ${months > 1 ? 'mesi' : 'mese'}` : ''
+      ].filter(Boolean).join(' ') || (res.baseFidoTotalPayments > 0 ? `${res.baseFidoTotalPayments} mesi` : '-');
+
+      const summary = [
+        ['Importo rateizzato', formatCurrency(values.balance)],
+        ['Rata mensile',       formatCurrency(values.monthlyPayment)],
+        ['TAN',                formatPercent(res.tan)],
+        ['TAEG',               res.taeg ? formatPercent(res.taeg) : '-'],
+        ['Durata totale',      durata],
+        ['Costo totale',       formatCurrency(res.totalCost)],
+        ['Interessi totali',   formatCurrency(res.totalInterest)],
+        ['Costi accessori',          ''],
+        ['• Commissione iniziale',   formatCurrency(values.initialStatement)],
+        ['• Spesa mensile',          formatCurrency(values.monthlyFee)],
+        ['• Imposta di bollo',       formatCurrency(values.stampDuty)],
+        ['• Altri costi annuali',    formatCurrency(values.additionalCosts)],
+        ['• Totale costi accessori', formatCurrency(res.totalFees)],
+        ['Rate fido base',     `${res.baseFidoTotalPayments.toLocaleString()} ${res.baseFidoTotalPayments === 1 ? 'rata' : 'rate'}`],
+        ['Rate pagate',        `${res.paymentsMade.toLocaleString()} ${res.paymentsMade === 1 ? 'rata' : 'rate'}`],
+        ['Rate rimaste',       `${res.paymentsRemaining.toLocaleString()} ${res.paymentsRemaining === 1 ? 'rata' : 'rate'}`],
+        ['Capacità calcolo',   '∞ ILLIMITATA']
+      ];
+
+      if (teaserActive && teaserData.months > 0) {
+        summary.push([
+          'Teaser dedicato',
+          `${Number(teaserData.rate).toFixed(2)}% per i primi ${teaserData.months} ${teaserData.months > 1 ? 'mesi' : 'mese'}`
+        ]);
+      }
+
+      const firstRates = res.payments.slice(0, 12);
+      const summaryRows = summary.map(
+        ([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`
+      ).join('');
+
+      const rateRows = firstRates.map(p =>
+        `<tr>
+          <td class="num">${p.number}</td>
+          <td>${formatCurrency(p.interest)}</td>
+          <td>${formatCurrency(p.principal)}</td>
+          <td>${formatCurrency(p.fees)}</td>
+          <td>${formatCurrency(p.total)}</td>
+          <td>${formatCurrency(p.remainingDebt)}</td>
+        </tr>`
+      ).join('');
+
+      const dateStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      if (isMobile && window.jspdf && window.jspdf.jsPDF) {
+        const ok = window.confirm('VUOI SALVARE IL DOCUMENTO SUL TUO DISPOSITIVO?');
+        if (!ok) return;
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const navy = [26, 58, 110];
+        doc.setFontSize(18); doc.setTextColor(navy[0], navy[1], navy[2]);
+        doc.text('Riepilogo Simulazione Revolving ∞', 40, 50);
+        doc.setFontSize(10); doc.setTextColor(90, 99, 120);
+        doc.text('Generato il ' + dateStr + ' — Calcolo illimitato ∞', 40, 66);
+
+        doc.autoTable({
+          startY: 86,
+          head: [['Riepilogo', '']],
+          body: summary,
+          theme: 'striped',
+          headStyles: { fillColor: navy, halign: 'left' },
+          columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
+          styles: { fontSize: 10, cellPadding: 6 }
+        });
+
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 20,
+          head: [['Rata', 'Interessi', 'Capitale', 'Costi', 'Totale Rata', 'Debito Residuo']],
+          body: firstRates.map(p => [
+            p.number,
+            formatCurrency(p.interest),
+            formatCurrency(p.principal),
+            formatCurrency(p.fees),
+            formatCurrency(p.total),
+            formatCurrency(p.remainingDebt)
+          ]),
+          theme: 'striped',
+          headStyles: { fillColor: navy, halign: 'right' },
+          columnStyles: { 0: { halign: 'center', fontStyle: 'bold' } },
+          styles: { fontSize: 9, cellPadding: 5, halign: 'right' }
+        });
+
+        doc.setFontSize(8); doc.setTextColor(142, 151, 168);
+        doc.text(
+          'Vengono mostrate solo le prime 12 rate del piano (' + res.payments.length.toLocaleString() + ' totali). Calcolo illimitato ∞.',
+          40, doc.lastAutoTable.finalY + 18, { maxWidth: 515 }
+        );
+
+        doc.save('riepilogo-simulazione-revolving.pdf');
+        return;
+      }
+
+      const html = `<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Riepilogo Simulazione ∞</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #0D1117; margin: 32px; font-size: 13px; }
+  h1 { font-size: 20px; margin: 0 0 2px; color: #1A3A6E; }
+  .meta { color: #5A6378; font-size: 11px; margin-bottom: 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #5A6378;
+       border-bottom: 1px solid #D4D8DF; padding-bottom: 6px; margin: 24px 0 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  .summary th { text-align: left; color: #5A6378; font-weight: 600; padding: 6px 8px; width: 45%; }
+  .summary td { text-align: right; font-weight: 700; padding: 6px 8px; }
+  .summary tr:nth-child(odd) { background: #F7F8FA; }
+  .rates th { background: #1A3A6E; color: #fff; font-size: 11px; padding: 8px 6px; text-align: right; }
+  .rates th:first-child { text-align: center; }
+  .rates td { padding: 6px; text-align: right; border-bottom: 1px solid #E5E8ED; }
+  .rates td.num { text-align: center; font-weight: 700; }
+  .rates tr:nth-child(even) td { background: #F7F8FA; }
+  .note { margin-top: 14px; font-size: 10px; font-style: italic; color: #8E97A8; }
+  .infinity { color: #1A3A6E; font-size: 18px; font-weight: 700; }
+  .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .actions button {
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    border-radius: 8px; padding: 10px 18px; border: 1px solid #1A3A6E;
+  }
+  .btn-print { background: #1A3A6E; color: #fff; }
+  .btn-back  { background: #fff; color: #1A3A6E; }
+  @media print { body { margin: 12mm; } .actions { display: none !important; } }
+</style></head>
+<body>
+  <h1>Riepilogo Simulazione Revolving <span class="infinity">∞</span></h1>
+  <div class="meta">Generato il ${dateStr} — <strong>Calcolo illimitato ∞</strong></div>
+
+  <h2>Riepilogo</h2>
+  <table class="summary"><tbody>${summaryRows}</tbody></table>
+
+  <h2>Prime 12 rate</h2>
+  <table class="rates">
+    <thead><tr>
+      <th>Rata</th><th>Interessi</th><th>Capitale</th><th>Costi</th><th>Totale Rata</th><th>Debito Residuo</th>
+    </tr></thead>
+    <tbody>${rateRows}</tbody>
+  </table>
+  <div class="note">Vengono mostrate solo le prime 12 rate del piano (${res.payments.length.toLocaleString()} totali). <strong>∞ Calcolo illimitato</strong></div>
+
+  <div class="actions">
+    <button type="button" class="btn-print" onclick="window.print()">Stampa di nuovo</button>
+    <button type="button" class="btn-back" onclick="window.close()">Ritorna al simulatore</button>
+  </div>
+
+  <script>
+    window.onload = function () { window.print(); };
+    window.onafterprint = function () { window.close(); };
+  <\/script>
+</body></html>`;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showMessage('Abilita le finestre popup per generare il PDF.', 'error');
+        return;
+      }
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
+
+    document.getElementById('printPdfBtn').addEventListener('click', printSummaryPdf);
+
+    // ── EVENTI UI ──────────────────────────────────────────────────
+    document.getElementById('calculatorForm').addEventListener('submit', e => {
+      e.preventDefault();
+      clearMessage();
+      validateInputsVisual();
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+      setTimeout(() => {
+        const vals = readForm();
+        const res  = calculateAll(vals);
+        document.getElementById('loadingIndicator').style.display = 'none';
+        if (res) displayResults(res, vals);
+        else if (vals.balance > 0) showMessage('Rata insufficiente a coprire interessi e costi mensili. Aumenta la rata.', 'error');
+      }, 100);
+    });
+
+    document.getElementById('togglePaymentsTableBtn').addEventListener('click', () => {
+      const wrapper = document.getElementById('paymentsTableWrapper');
+      const isHidden = wrapper.style.display === 'none' || !wrapper.style.display;
+      wrapper.style.display = isHidden ? 'block' : 'none';
+      document.getElementById('togglePaymentsTableBtn').textContent = isHidden ? 'Nascondi' : 'Mostra';
+      
+      if (isHidden) {
+        const tbody = document.getElementById('paymentsTableBody');
+        if (tbody.children.length > 100) {
+          wrapper.scrollTop = 0;
+        }
+      }
+    });
+
+    document.getElementById('calculateTeaserBtn').addEventListener('click', () => {
+      const months = parseInt(document.getElementById('teaserMonths').value) || 0;
+      const rate   = parseFloat(document.getElementById('teaserRate').value);
+      if (!months || isNaN(rate)) { showMessage('Inserisci mesi e TAN validi', 'error'); return; }
+      teaserActive = true;
+      teaserData   = { months, rate };
+      const vals = readForm();
+      const res  = calculateAll(vals);
+      if (res) displayResults(res, vals);
+      else if (vals.balance > 0) showMessage('Rata insufficiente. Aumenta la rata per attivare il teaser.', 'error');
+    });
+
+    document.getElementById('disableTeaserBtn').addEventListener('click', () => {
+      teaserActive = false;
+      teaserData   = { months: 0, rate: 0 };
+      document.getElementById('teaserMonths').value = '';
+      document.getElementById('teaserRate').value   = '';
+      if (document.getElementById('results').style.display === 'block') {
+        const vals = readForm();
+        const res  = calculateAll(vals);
+        if (res) displayResults(res, vals);
+      }
+    });
+
+    document.getElementById('resetButton').addEventListener('click', () => {
+      document.getElementById('calculatorForm').reset();
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('creditoResiduoValue').textContent        = '0,00 EUR';
+      document.getElementById('baseFidoTotalPaymentsValue').textContent = '-';
+      document.getElementById('paymentsMadeValue').textContent          = '-';
+      document.getElementById('paymentsRemainingValue').textContent     = '-';
+      document.getElementById('loanDuration').textContent               = '-';
+      document.getElementById('progressBar').style.width                = '0%';
+      document.getElementById('progressPercent').textContent            = '0%';
+      document.getElementById('paymentsTableWrapper').style.display     = 'none';
+      document.getElementById('togglePaymentsTableBtn').textContent     = 'Mostra';
+      document.getElementById('totalRatesCount').textContent            = '';
+      document.getElementById('paymentsTableBody').innerHTML            = '';
+      document.getElementById('tableLoadingIndicator').style.display    = 'none';
+      document.getElementById('tableLoadingIndicator').innerHTML        = '<span class="spinner-small"></span> Caricamento rate in corso...';
+      teaserActive = false;
+      teaserData   = { months: 0, rate: 0 };
+      ['creditLine', 'balance', 'monthlyPayment', 'annualRate'].forEach(id => setFieldError(id, ''));
+      window.__lastSim = null;
+      clearMessage();
+    });
+
+    document.getElementById('creditLine').addEventListener('input', () => {
+      const cl  = Number(document.getElementById('creditLine').value) || 0;
+      const bal = Number(document.getElementById('balance').value)    || 0;
+      document.getElementById('creditoResiduoValue').textContent = formatCurrency(Math.max(0, cl - bal));
+    });
+
+    document.getElementById('balance').addEventListener('input', () => {
+      const cl  = Number(document.getElementById('creditLine').value) || 0;
+      const bal = Number(document.getElementById('balance').value)    || 0;
+      document.getElementById('creditoResiduoValue').textContent = formatCurrency(Math.max(0, cl - bal));
+    });
+
+    initTheme();
+    resetIdle();
+    document.getElementById('creditoResiduoValue').textContent = '0,00 EUR';
+  </script>
+</body>
+</html>
